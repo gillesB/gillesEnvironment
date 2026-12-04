@@ -1,36 +1,59 @@
-#!/usr/bin/sh
+#!/bin/sh
+set -eu
 
-#Check the needed programs are installed
-reqs="Install zsh, vim, wget, git, xclip and tmux"
+# Directory of this script, so it works from any working directory
+DIR=$(cd "$(dirname "$0")" && pwd)
 
-if ! (command -v zsh && command -v tmux && command -v vim && command -v wget && command -v git && command -v xclip); then
-	echo $reqs
+# Check the needed programs are installed
+missing=""
+for prog in zsh tmux vim wget git xclip; do
+	command -v "$prog" >/dev/null 2>&1 || missing="$missing $prog"
+done
+if [ -n "$missing" ]; then
+	echo "Please install:$missing" >&2
 	exit 1
 fi
 
-#Install oh-my-zsh
-
-sh -c "$(wget https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh -O -)"
+# Install oh-my-zsh (do not start zsh, do not change the shell, keep .zshrc)
 ZSH=~/.oh-my-zsh
+if [ ! -d "$ZSH" ]; then
+	RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$(wget -qO- https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+fi
 
 # Download spaceship theme
 ZSH_CUSTOM=$ZSH/custom
-mkdir $ZSH_CUSTOM
-git clone https://github.com/denysdovhan/spaceship-prompt.git "$ZSH_CUSTOM/themes/spaceship-prompt"
-ln -s "$ZSH_CUSTOM/themes/spaceship-prompt/spaceship.zsh-theme" "$ZSH_CUSTOM/themes/spaceship.zsh-theme"
-
+mkdir -p "$ZSH_CUSTOM/themes"
+if [ ! -d "$ZSH_CUSTOM/themes/spaceship-prompt" ]; then
+	git clone --depth=1 https://github.com/spaceship-prompt/spaceship-prompt.git "$ZSH_CUSTOM/themes/spaceship-prompt"
+fi
+ln -sf "$ZSH_CUSTOM/themes/spaceship-prompt/spaceship.zsh-theme" "$ZSH_CUSTOM/themes/spaceship.zsh-theme"
 
 # Install TPM
-git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+if [ ! -d ~/.tmux/plugins/tpm ]; then
+	git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+fi
 
 # Install Vundle
-git clone https://github.com/VundleVim/Vundle.vim.git ~/.vim/bundle/Vundle.vim
+if [ ! -d ~/.vim/bundle/Vundle.vim ]; then
+	git clone https://github.com/VundleVim/Vundle.vim.git ~/.vim/bundle/Vundle.vim
+fi
 
-#Copy config files to home folder
+# Copy config files to home folder, keeping a backup of different existing ones
+for f in .tmux.conf .vimrc .zshrc; do
+	if [ -e ~/"$f" ] && ! cmp -s "$DIR/$f" ~/"$f"; then
+		cp -n ~/"$f" ~/"$f.bak"
+	fi
+	cp "$DIR/$f" ~/
+done
 
-cp .tmux.conf ~/
-cp .vimrc ~/
-cp .zshrc ~/
+# Private directory for the persistent vim undo files
+mkdir -p ~/.vim/undo
+chmod 700 ~/.vim/undo
 
-#Install vim plugins
+# Install vim plugins
 vim +PluginInstall +qall
+
+# Install tmux plugins (needs a running tmux, otherwise use prefix + I)
+~/.tmux/plugins/tpm/bin/install_plugins || echo "Start tmux and press prefix + I to install the tmux plugins"
+
+echo "Done. Start a new shell with: exec zsh"
