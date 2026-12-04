@@ -28,6 +28,16 @@ if [ ! -d "$ZSH_CUSTOM/themes/spaceship-prompt" ]; then
 fi
 ln -sf "$ZSH_CUSTOM/themes/spaceship-prompt/spaceship.zsh-theme" "$ZSH_CUSTOM/themes/spaceship.zsh-theme"
 
+# Install zsh-autosuggestions plugin
+if [ ! -d "$ZSH_CUSTOM/plugins/zsh-autosuggestions" ]; then
+	git clone --depth=1 https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
+fi
+
+# Install zsh-syntax-highlighting plugin
+if [ ! -d "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" ]; then
+	git clone --depth=1 https://github.com/zsh-users/zsh-syntax-highlighting "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
+fi
+
 # Install TPM
 if [ ! -d ~/.tmux/plugins/tpm ]; then
 	git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
@@ -46,9 +56,9 @@ for f in .tmux.conf .vimrc .zshrc; do
 	cp "$DIR/$f" ~/
 done
 
-# Private directory for the persistent vim undo files
-mkdir -p ~/.vim/undo
-chmod 700 ~/.vim/undo
+# Private directories for the vim undo, swap and backup files
+mkdir -p ~/.vim/undo ~/.vim/swap ~/.vim/backup
+chmod 700 ~/.vim/undo ~/.vim/swap ~/.vim/backup
 
 # Install vim plugins
 vim +PluginInstall +qall

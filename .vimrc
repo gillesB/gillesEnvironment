@@ -55,9 +55,27 @@ nnoremap gb :ls<CR>:b<Space>
 " persistent undo, kept private because it contains copies of the text
 set undofile
 set undodir=~/.vim/undo
-if !isdirectory(expand('~/.vim/undo'))
-  call mkdir(expand('~/.vim/undo'), 'p', 0700)
-endif
+
+" swap and backup files in private directories, not in the project folders
+set backup
+set directory=~/.vim/swap//
+set backupdir=~/.vim/backup//
+
+for s:dir in ['~/.vim/undo', '~/.vim/swap', '~/.vim/backup']
+  if !isdirectory(expand(s:dir))
+    call mkdir(expand(s:dir), 'p', 0700)
+  endif
+endfor
+
+" splits open below and to the right
+set splitbelow splitright
+
+" share the system clipboard (needs vim built with +clipboard, e.g. vim-gtk3)
+set clipboard=unnamedplus
+
+" save a file that was opened without root permissions
+cnoremap w!! w !sudo tee % >/dev/null
+nnoremap <leader>w :w<CR>
 
 set cursorline
 
@@ -103,7 +121,7 @@ augroup userfiletypes
   autocmd FileType tex,markdown,asciidoc setlocal complete+=kspell
   autocmd FileType gitcommit setlocal spell complete+=kspell
 
-  " no undo files for sensitive paths
+  " no undo, backup or swap files for sensitive paths
   autocmd BufNewFile,BufReadPre /tmp/*,/dev/shm/*,*.gpg,*pass*,*.key
-        \ setlocal noundofile
+        \ setlocal noundofile nobackup noswapfile
 augroup END
