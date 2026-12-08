@@ -69,6 +69,14 @@ if [ -e ~/.config/alacritty/alacritty.toml ] && ! cmp -s "$DIR/alacritty/alacrit
 fi
 cp "$DIR/alacritty/alacritty.toml" ~/.config/alacritty/
 
+# Fontconfig: prefer the color emoji font as fallback (same backup rule as above)
+mkdir -p ~/.config/fontconfig
+if [ -e ~/.config/fontconfig/fonts.conf ] && ! cmp -s "$DIR/fontconfig/fonts.conf" ~/.config/fontconfig/fonts.conf; then
+	cp -n ~/.config/fontconfig/fonts.conf ~/.config/fontconfig/fonts.conf.bak
+fi
+cp "$DIR/fontconfig/fonts.conf" ~/.config/fontconfig/
+fc-cache -f >/dev/null 2>&1 || true
+
 # Private directories for the vim undo, swap and backup files
 mkdir -p ~/.vim/undo ~/.vim/swap ~/.vim/backup
 chmod 700 ~/.vim/undo ~/.vim/swap ~/.vim/backup
