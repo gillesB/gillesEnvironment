@@ -4,3 +4,26 @@ import = ["~/.config/alacritty/themes/themes/selenized_light.toml"]
 [font]
 normal = { family = "JetBrains Mono" }
 size = 9.0
+
+# Higher contrast: Selenized's emphasized foreground instead of the default #53676d
+[colors.primary]
+foreground = "#3a4d53"
+
+# Higher contrast on the light background: same hues as Selenized, darker
+[colors.normal]
+red     = "#b01822"
+green   = "#1e6b2e"
+yellow  = "#8a6a00"
+blue    = "#005cb0"
+magenta = "#a8317a"
+cyan    = "#00786e"
+white   = "#6b7679"
+
+[colors.bright]
+red     = "#a30f1a"
+green   = "#175a24"
+yellow  = "#755a00"
+blue    = "#004c94"
+magenta = "#8f2767"
+cyan    = "#00655c"
+white   = "#2a3a40"
