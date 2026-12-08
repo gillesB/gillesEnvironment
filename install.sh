@@ -48,6 +48,12 @@ if [ ! -d ~/.vim/bundle/Vundle.vim ]; then
 	git clone https://github.com/VundleVim/Vundle.vim.git ~/.vim/bundle/Vundle.vim
 fi
 
+# Install alacritty themes
+if [ ! -d ~/.config/alacritty/themes ]; then
+	mkdir -p ~/.config/alacritty
+	git clone --depth=1 https://github.com/alacritty/alacritty-theme ~/.config/alacritty/themes
+fi
+
 # Copy config files to home folder, keeping a backup of different existing ones
 for f in .tmux.conf .vimrc .zshrc; do
 	if [ -e ~/"$f" ] && ! cmp -s "$DIR/$f" ~/"$f"; then
@@ -55,6 +61,13 @@ for f in .tmux.conf .vimrc .zshrc; do
 	fi
 	cp "$DIR/$f" ~/
 done
+
+# Alacritty config (same backup rule as above)
+mkdir -p ~/.config/alacritty
+if [ -e ~/.config/alacritty/alacritty.toml ] && ! cmp -s "$DIR/alacritty/alacritty.toml" ~/.config/alacritty/alacritty.toml; then
+	cp -n ~/.config/alacritty/alacritty.toml ~/.config/alacritty/alacritty.toml.bak
+fi
+cp "$DIR/alacritty/alacritty.toml" ~/.config/alacritty/
 
 # Private directories for the vim undo, swap and backup files
 mkdir -p ~/.vim/undo ~/.vim/swap ~/.vim/backup

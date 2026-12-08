@@ -1,0 +1,6 @@
+[general]
+import = ["~/.config/alacritty/themes/themes/selenized_light.toml"]
+
+[font]
+normal = { family = "JetBrains Mono" }
+size = 9.0
