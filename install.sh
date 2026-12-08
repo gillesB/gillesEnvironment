@@ -9,10 +9,6 @@ missing=""
 for prog in zsh tmux vim wget git; do
 	command -v "$prog" >/dev/null 2>&1 || missing="$missing $prog"
 done
-# Clipboard tool: wl-copy (Wayland) or xclip (X11)
-if ! command -v wl-copy >/dev/null 2>&1 && ! command -v xclip >/dev/null 2>&1; then
-	missing="$missing xclip-or-wl-clipboard"
-fi
 if [ -n "$missing" ]; then
 	echo "Please install:$missing" >&2
 	exit 1
